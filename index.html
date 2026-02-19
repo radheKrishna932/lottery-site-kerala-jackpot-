@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lottery Result</title>
+
+<style>
+body{font-family:Arial;text-align:center;background:#f2f2f2;margin:0}
+.box{background:white;padding:20px;margin:40px auto;width:92%;max-width:430px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+input,textarea{padding:12px;width:95%;border-radius:8px;border:1px solid #ccc;font-size:16px;margin-top:6px}
+button{padding:12px;background:green;color:white;border:none;border-radius:8px;margin-top:12px;width:100%;font-size:16px}
+.admin{display:none;text-align:left}
+.topbtn{background:#333;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="box" id="userPanel">
+<h2>Lottery Result Check</h2>
+<input id="num" placeholder="Enter Ticket Number">
+<button onclick="checkResult()">Check Result</button>
+<h3 id="res"></h3>
+<div id="dateInfo"></div>
+<button class="topbtn" onclick="showAdmin()">Admin Login</button>
+</div>
+
+<div class="box admin" id="adminPanel">
+<h2>Admin Panel</h2>
+<input type="password" id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+
+<div id="controls" style="display:none">
+<hr>
+<input id="datetime" placeholder="YYYY-MM-DD HH:MM">
+<textarea id="winnerList" rows="6" placeholder="One number per line"></textarea>
+<button onclick="saveSettings()">Save</button>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCfi-0bkQbm2gEM4HF0ASoPev9ORnlJrIQ",
+  authDomain: "lotteryfree-2bc93.firebaseapp.com",
+  projectId: "lotteryfree-2bc93",
+  storageBucket: "lotteryfree-2bc93.firebasestorage.app",
+  messagingSenderId: "60839850117",
+  appId: "1:60839850117:web:f678ece6f8a3c484f3f9ec"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const ADMIN_PASS = "@dywnebravo9320";
+
+let resultTime=new Date();
+let winners=[];
+
+async function loadData(){
+const ref=doc(db,"lottery","main");
+const snap=await getDoc(ref);
+if(snap.exists()){
+const data=snap.data();
+resultTime=new Date(data.time);
+winners=data.winners||[];
+document.getElementById("dateInfo").innerText="Result Time: "+resultTime;
+}
+}
+loadData();
+
+window.checkResult=function(){
+let num=document.getElementById("num").value.toUpperCase().trim();
+let res=document.getElementById("res");
+if(!num){res.innerHTML="Enter ticket number";return;}
+if(new Date()<resultTime){res.innerHTML="⏳ Result not declared yet";return;}
+if(winners.includes(num)){
+res.innerHTML="🎉 Congratulations! You won ₹10,00,000";
+res.style.color="green";
+}else{
+res.innerHTML="❌ Better luck next time";
+res.style.color="red";
+}
+}
+
+window.showAdmin=function(){
+document.getElementById("userPanel").style.display="none";
+document.getElementById("adminPanel").style.display="block";
+}
+
+window.login=function(){
+if(document.getElementById("pass").value===ADMIN_PASS){
+document.getElementById("controls").style.display="block";
+}else alert("Wrong password");
+}
+
+window.saveSettings=async function(){
+let dt=document.getElementById("datetime").value;
+let list=document.getElementById("winnerList").value.split("\n").map(x=>x.trim().toUpperCase()).filter(Boolean);
+await setDoc(doc(db,"lottery","main"),{time:dt,winners:list});
+alert("Saved & Live for everyone!");
+location.reload();
+}
+</script>
+</body

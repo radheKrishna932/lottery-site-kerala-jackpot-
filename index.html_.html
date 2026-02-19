@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lottery Result</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;text-align:center;background:#f2f2f2;margin:0}
+.box{background:white;padding:20px;margin:40px auto;width:92%;max-width:430px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+h2{margin-top:0}
+input,textarea{padding:12px;width:95%;border-radius:8px;border:1px solid #ccc;font-size:16px;margin-top:6px}
+button{padding:12px;background:green;color:white;border:none;border-radius:8px;margin-top:12px;width:100%;font-size:16px;cursor:pointer}
+button:hover{background:#0a8f0a}
+#res{margin-top:18px;min-height:30px}
+.small{color:#666;font-size:13px;margin-top:10px}
+.admin{display:none;text-align:left}
+.topbtn{background:#333;margin-top:10px}
+.topbtn:hover{background:#111}
+label{font-weight:bold;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="box" id="userPanel">
+<h2>Lottery Result Check</h2>
+<input id="num" placeholder="Enter Ticket Number (e.g. KL123456)">
+<button onclick="checkResult()">Check Result</button>
+<h3 id="res"></h3>
+<div class="small" id="dateInfo"></div>
+<button class="topbtn" onclick="showAdmin()">Admin Login</button>
+</div>
+
+<div class="box admin" id="adminPanel">
+<h2>Admin Control Panel</h2>
+<label>Password</label>
+<input type="password" id="pass">
+<button onclick="login()">Login</button>
+<div id="controls" style="display:none">
+<hr>
+<label>Result Date Time</label>
+<input id="datetime" placeholder="YYYY-MM-DD HH:MM">
+<label>Winner Numbers (one per line)</label>
+<textarea id="winnerList" rows="6"></textarea>
+<button onclick="saveSettings()">Save Settings</button>
+<button class="topbtn" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<script>
+// default password
+const ADMIN_PASS = "12345";
+
+// load settings
+let storedTime = localStorage.getItem("lottery_time");
+let storedWinners = localStorage.getItem("lottery_winners");
+
+let resultTime = storedTime ? new Date(storedTime) : new Date(2026,1,20,20,0);
+let winners = storedWinners ? JSON.parse(storedWinners) : ["KL123456","KL555555","KL999999"];
+
+updateDateText();
+
+function updateDateText(){
+const options={day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'};
+document.getElementById("dateInfo").innerText="Result Time: "+resultTime.toLocaleString(undefined,options);
+}
+
+function checkResult(){
+let num=document.getElementById("num").value.toUpperCase().trim();
+let res=document.getElementById("res");
+if(num===""){res.innerHTML="Enter ticket number first";res.style.color="red";return}
+let now=new Date();
+if(now<resultTime){let diff=Math.floor((resultTime-now)/1000);let hrs=Math.floor(diff/3600);let mins=Math.floor((diff%3600)/60);res.innerHTML=`⏳ Result not declared yet. ${hrs}h ${mins}m remaining`;res.style.color="blue";return}
+res.innerHTML="Checking result...";res.style.color="orange";
+setTimeout(()=>{if(winners.includes(num)){res.innerHTML="🎉 Congratulations! You won ₹10,00,000";res.style.color="green"}else{res.innerHTML="❌ Better luck next time";res.style.color="red"}},1500)
+}
+
+function showAdmin(){document.getElementById("userPanel").style.display="none";document.getElementById("adminPanel").style.display="block"}
+
+function login(){let p=document.getElementById("pass").value;if(p===ADMIN_PASS){document.getElementById("controls").style.display="block";document.getElementById("datetime").value=formatDate(resultTime);document.getElementById("winnerList").value=winners.join("
+")}else alert("Wrong password")}
+
+function logout(){location.reload()}
+
+function saveSettings(){let dt=document.getElementById("datetime").value;let list=document.getElementById("winnerList").value.split("
+").map(x=>x.trim().toUpperCase()).filter(Boolean);resultTime=new Date(dt);winners=list;localStorage.setItem("lottery_time",resultTime);localStorage.setItem("lottery_winners",JSON.stringify(winners));alert("Saved successfully");location.reload()}
+
+function formatDate(d){let pad=n=>n.toString().padStart(2,'0');return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+</script>
+
+</body>
+</html>
